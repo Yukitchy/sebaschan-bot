@@ -123,14 +123,18 @@ def handle_message(event: MessageEvent):
             ]
         )
 
-    with ApiClient(line_config) as api_client:
-        line_bot_api = MessagingApi(api_client)
-        line_bot_api.reply_message_with_http_info(
-            ReplyMessageRequest(
-                reply_token=event.reply_token,
-                messages=[TextMessage(text=reply_text, quick_reply=quick_reply)],
+    try:
+        with ApiClient(line_config) as api_client:
+            line_bot_api = MessagingApi(api_client)
+            line_bot_api.reply_message_with_http_info(
+                ReplyMessageRequest(
+                    reply_token=event.reply_token,
+                    messages=[TextMessage(text=reply_text, quick_reply=quick_reply)],
+                )
             )
-        )
+    except Exception as e:
+        # reply_token は使い捨てなので失敗しても再送できない。落とさずログだけ残す。
+        print(f"[sebaschan] LINE返信失敗: {e}")
 
 
 @app.route("/health", methods=["GET"])
